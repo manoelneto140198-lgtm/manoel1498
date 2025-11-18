@@ -1,0 +1,52 @@
+// App.js
+import React, { useState, useEffect } from "react";
+
+function App() {
+  const [eventos, setEventos] = useState([]);
+  const [form, setForm] = useState({ titulo: "", descricao: "", data: "", hora: "", ong: "" });
+
+  useEffect(() => {
+    fetch("http://localhost:4000/eventos")
+      .then(res => res.json())
+      .then(data => setEventos(data));
+  }, []);
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    fetch("http://localhost:4000/eventos", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(form),
+    })
+      .then(res => res.json())
+      .then(novo => setEventos([...eventos, novo]));
+  };
+
+  return (
+    <div style={{ margin: "20px" }}>
+      <h1>Agenda Cultural Comunitária</h1>
+
+      <form onSubmit={handleSubmit}>
+        <input placeholder="Título" onChange={e => setForm({ ...form, titulo: e.target.value })} />
+        <input placeholder="Descrição" onChange={e => setForm({ ...form, descricao: e.target.value })} />
+        <input type="date" onChange={e => setForm({ ...form, data: e.target.value })} />
+        <input type="time" onChange={e => setForm({ ...form, hora: e.target.value })} />
+        <input placeholder="ONG" onChange={e => setForm({ ...form, ong: e.target.value })} />
+        <button type="submit">Cadastrar Evento</button>
+      </form>
+
+      <h2>Eventos</h2>
+      <ul>
+        {eventos.map(ev => (
+          <li key={ev.id}>
+            <strong>{ev.titulo}</strong> - {ev.descricao} <br />
+            📅 {ev.data} ⏰ {ev.hora} <br />
+            ONG: {ev.ong}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export default App;
